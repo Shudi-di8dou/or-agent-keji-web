@@ -7,81 +7,82 @@
 <title>OR agent for Keji‘s group</title>
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #10191a;
-  --surface: #182324;
-  --line: #344749;
-  --text: #edf5f2;
-  --muted: #b9cbc6;
-  --accent: #9ee8c5;
+  color-scheme: light;
+  --ink: #182d37;
+  --muted: #4d646e;
+  --line: #ccdcd9;
+  --accent: #076957;
+  --canvas: #fbfcfa;
+  --case: #ecf5f0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 system-ui, "Microsoft YaHei", sans-serif; }
-main { width: min(1080px, 100% - 44px); margin: auto; padding: 32px 0 44px; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
-h1 { margin: 0; font-size: clamp(25px, 4vw, 38px); line-height: 1.2; font-weight: 650; }
-h2 { font-size: 19px; margin: 24px 0 10px; }
-h3 { font-size: 15px; margin: 0 0 7px; }
-p { margin: 6px 0 0; color: var(--muted); }
-a { color: var(--accent); text-underline-offset: 3px; }
-.button { display: inline-flex; align-items: center; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; white-space: nowrap; font-weight: 600; }
-.button:hover { border-color: var(--accent); background: var(--surface); }
-.tiles { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 12px; margin-top: 18px; }
-.tile, .panel { border: 1px solid var(--line); border-radius: 11px; background: var(--surface); padding: 16px 19px; }
-.metric { display: block; font-weight: 650; font-size: 23px; color: var(--accent); line-height: 1.3; }
-.small, .tile p { font-size: 13px; }
-.workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
-.workflow div { border-left: 2px solid var(--line); padding: 0 9px 0 13px; }
-.workflow b { display: block; color: var(--accent); font-size: 14px; }
-.workflow span { font-size: 13px; color: var(--muted); }
-.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; }
-.controls label { display: block; margin: 16px 0 4px; font-weight: 600; }
-select { width: 100%; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
-details { margin-top: 15px; }
-summary { cursor: pointer; color: var(--accent); }
+body { margin: 0; color: var(--ink); background: var(--canvas); font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
+a { color: var(--accent); text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.site-top { border-bottom: 1px solid var(--line); }
+.site-nav, main, footer { width: min(1080px, calc(100% - 56px)); margin: auto; }
+.site-nav { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 64px; }
+.wordmark { color: var(--ink); font-weight: 650; text-decoration: none; }
+.site-nav nav { display: flex; gap: 22px; font-size: 14px; }
+.site-nav nav a { color: var(--muted); text-decoration: none; }
+.site-nav nav a:hover { color: var(--accent); text-decoration: underline; }
+.hero { padding: clamp(38px, 7vw, 84px) 0 35px; max-width: 850px; }
+.kicker { color: var(--accent); font-size: 14px; font-weight: 650; margin: 0 0 9px; }
+h1 { font-size: clamp(32px, 6.3vw, 67px); font-weight: 690; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
+.hero p:last-child { max-width: 660px; margin: 22px 0 0; font-size: clamp(16px, 2.2vw, 20px); }
+p { color: var(--muted); margin: 7px 0 0; }
+h2 { margin: 0; font-size: clamp(22px, 3.1vw, 33px); letter-spacing: -.025em; line-height: 1.25; }
+h3 { font-size: 16px; margin: 0 0 7px; }
+.workflow { display: flex; flex-wrap: wrap; gap: 9px 18px; list-style: none; margin: 0; padding: 0 0 32px; color: var(--accent); font-weight: 600; }
+.workflow li + li::before { content: "→"; color: var(--muted); margin-right: 18px; }
+.case { background: var(--case); border-top: 3px solid var(--accent); padding: clamp(20px, 4vw, 38px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 34px; }
+.case-title { grid-column: 1 / -1; margin-bottom: 4px; }
+.controls label { display: block; margin: 18px 0 4px; font-weight: 600; }
+select { width: 100%; padding: 8px 10px; background: #fff; color: var(--ink); border: 1px solid #8ba9a0; border-radius: 5px; font: inherit; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 details table { margin-top: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 5px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 500; }
 .result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.result-head output { color: var(--accent); font-size: 27px; font-weight: 650; }
-.access { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-footer { margin-top: 23px; color: var(--muted); font-size: 12px; }
-footer a { margin-right: 15px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 660px) {
-  main { width: calc(100% - 28px); padding-top: 20px; }
-  header, .access { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .tiles { grid-template-columns: 1fr 1fr; }
-  .tiles > :last-child { grid-column: 1 / -1; }
-  .workflow { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
-  .case { grid-template-columns: 1fr; }
+.result-head output { color: var(--accent); font-size: 30px; font-weight: 650; }
+.small { font-size: 13px; }
+.about { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 18px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.about p:first-child { margin-top: 0; }
+.button { display: inline-flex; align-items: center; margin-top: 12px; padding: 8px 13px; border: 1px solid #86b4a5; border-radius: 5px; text-decoration: none; font-weight: 600; }
+.button:hover { background: var(--case); border-color: var(--accent); }
+footer { display: flex; flex-wrap: wrap; gap: 14px; padding: 20px 0 34px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .site-nav, main, footer { width: calc(100% - 32px); }
+  .site-nav nav { gap: 12px; }
+  .wordmark { font-size: 14px; }
+  .case, .about { grid-template-columns: 1fr; }
+  .case { gap: 15px; }
+  .workflow { gap: 5px 9px; font-size: 14px; }
+  .workflow li + li::before { margin-right: 9px; }
+  table { font-size: 12px; }
 }
 </style>
 </head>
 <body>
+<header class="site-top" id="top">
+  <div class="site-nav">
+    <a class="wordmark" href="#top">Keji‘s group</a>
+    <nav aria-label="页面导航"><a href="#case-title">配送案例</a><a href="#group">组内访问</a></nav>
+  </div>
+</header>
 <main>
-  <header>
-    <div><h1>OR agent for Keji‘s group</h1><p>运筹优化智能体 · 公开展示</p></div>
-    <a class="button" href="#group">组内使用 ↓</a>
-  </header>
-
-  <section class="tiles" aria-label="应用概览">
-    <article class="tile"><h3>工作流角色</h3><span class="metric">7 个</span><p>解析、建模、求解、审查、诊断、检查和报告</p></article>
-    <article class="tile"><h3>内置求解</h3><span class="metric">LP / MILP</span><p>适合生产计划、分配和小规模配送</p></article>
-    <article class="tile"><h3>结果与模型</h3><span class="metric">OR-Tools</span><p>查看目标值、决策变量与检查结果。可导出 JSON、CSV 和 LP/MPS。</p></article>
-  </section>
-
-  <h2>从业务问题到优化结果</h2>
-  <section class="panel workflow" aria-label="工作流">
-    <div><b>输入问题</b><span>描述目标、数据和约束</span></div>
-    <div><b>解析与建模</b><span>生成变量、目标函数和约束</span></div>
-    <div><b>求解与审查</b><span>调用求解器，按需诊断修复</span></div>
-    <div><b>检查与报告</b><span>复核结果并解释业务方案</span></div>
-  </section>
-
-  <h2>案例 · 末端配送</h2>
-  <section class="panel case">
+  <div class="hero">
+    <p class="kicker">运筹优化智能体</p>
+    <h1>OR agent for Keji‘s group</h1>
+    <p>将业务描述转成数学模型，调用 OR-Tools 求解，再检查约束、解释方案并导出结果。</p>
+  </div>
+  <ol class="workflow" aria-label="工作流">
+    <li>描述问题</li><li>解析建模</li><li>求解与审查</li><li>解释和导出</li>
+  </ol>
+  <section class="case" aria-labelledby="case-title">
+    <h2 class="case-title" id="case-title">末端配送案例</h2>
     <div class="controls">
       <h3>两辆车服务四个小区</h3>
       <p>每车最多装 6 件货。车辆启用费每辆 20 元，行驶费用每千米 2 元。每辆车从站点出发并返回。</p>
@@ -109,17 +110,27 @@ footer a { margin-right: 15px; }
         <tbody id="routes"><tr><td>1</td><td>0 → A → B → 0</td><td>4 件</td><td>4 km</td></tr><tr><td>2</td><td>0 → C → D → 0</td><td>6 件</td><td>6 km</td></tr></tbody>
       </table>
       <p id="evidence" class="small">容量满足。在三个可行分组中费用最低。</p>
-      <p class="small">页面用示例里程即时算费用。正式任务的求解和检查在组内工作台运行。</p>
+      <p class="small">切换分组可比较费用。</p>
     </div>
   </section>
 
-  <h2 id="group">组内使用</h2>
-  <section class="panel access" aria-labelledby="group">
-    <div><h3>通过同济科学计算服务平台进入</h3><p>正式任务通过课题组账号进入同济环境后使用。</p><p class="small">组内在线工作台待部署。</p></div>
-    <a class="button" href="https://hpc.tongji.edu.cn/" rel="noopener">打开同济平台 ↗</a>
+
+  <section class="about" aria-labelledby="capabilities">
+    <h2 id="capabilities">工作台功能</h2>
+    <div>
+      <p>支持线性规划和混合整数线性规划。工作台显示 7 个角色的实际运行状态，遇到问题时记录诊断与修复过程。</p>
+      <p>结果包含求解状态、目标值、决策变量和约束检查。模型可导出为 LP 或 MPS，交由其他兼容求解器处理。</p>
+    </div>
   </section>
-  <footer><a href="https://github.com/Shudi-di8dou/or-agent-keji-web">展示页源码</a><span>页面仅包含公开案例与项目说明。</span></footer>
+  <section class="about" aria-labelledby="group">
+    <h2 id="group">组内访问</h2>
+    <div>
+      <p>组内在线工作台待部署。当前可在本机运行私有版，使用者按需配置自己的模型 API。</p>
+      <a class="button" href="https://hpc.tongji.edu.cn/" rel="noopener">同济科学计算服务平台 ↗</a>
+    </div>
+  </section>
 </main>
+<footer><span>OR agent for Keji‘s group</span><a href="https://github.com/Shudi-di8dou/or-agent-keji-web">GitHub 仓库 ↗</a></footer>
 <script>
 const groups = [
   [["A", "B"], ["C", "D"]],
