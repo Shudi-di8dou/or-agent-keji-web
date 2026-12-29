@@ -1,178 +1,128 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>OR agent for Keji‘s group</title>
-<style>
-:root {
-  color-scheme: light;
-  --ink: #182d37;
-  --muted: #4d646e;
-  --line: #ccdcd9;
-  --accent: #076957;
-  --canvas: #fbfcfa;
-  --case: #ecf5f0;
-}
-* { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--canvas); font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
-a { color: var(--accent); text-underline-offset: 4px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.site-top { border-bottom: 1px solid var(--line); }
-.site-nav, main, footer { width: min(1080px, calc(100% - 56px)); margin: auto; }
-.site-nav { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 64px; }
-.wordmark { color: var(--ink); font-weight: 650; text-decoration: none; }
-.site-nav nav { display: flex; gap: 22px; font-size: 14px; }
-.site-nav nav a { color: var(--muted); text-decoration: none; }
-.site-nav nav a:hover { color: var(--accent); text-decoration: underline; }
-.hero { padding: clamp(38px, 7vw, 84px) 0 35px; max-width: 850px; }
-.kicker { color: var(--accent); font-size: 14px; font-weight: 650; margin: 0 0 9px; }
-h1 { font-size: clamp(32px, 6.3vw, 67px); font-weight: 690; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
-.hero p:last-child { max-width: 660px; margin: 22px 0 0; font-size: clamp(16px, 2.2vw, 20px); }
-p { color: var(--muted); margin: 7px 0 0; }
-h2 { margin: 0; font-size: clamp(22px, 3.1vw, 33px); letter-spacing: -.025em; line-height: 1.25; }
-h3 { font-size: 16px; margin: 0 0 7px; }
-.workflow { display: flex; flex-wrap: wrap; gap: 9px 18px; list-style: none; margin: 0; padding: 0 0 32px; color: var(--accent); font-weight: 600; }
-.workflow li + li::before { content: "→"; color: var(--muted); margin-right: 18px; }
-.case { background: var(--case); border-top: 3px solid var(--accent); padding: clamp(20px, 4vw, 38px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 34px; }
-.case-title { grid-column: 1 / -1; margin-bottom: 4px; }
-.controls label { display: block; margin: 18px 0 4px; font-weight: 600; }
-select { width: 100%; padding: 8px 10px; background: #fff; color: var(--ink); border: 1px solid #8ba9a0; border-radius: 5px; font: inherit; }
-details { margin-top: 12px; }
-summary { cursor: pointer; color: var(--accent); font-size: 14px; }
-details table { margin-top: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 9px 5px; border-bottom: 1px solid var(--line); }
-th { color: var(--muted); font-weight: 500; }
-.result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.result-head output { color: var(--accent); font-size: 30px; font-weight: 650; }
-.small { font-size: 13px; }
-.about { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 18px; padding: 32px 0; border-bottom: 1px solid var(--line); }
-.about p:first-child { margin-top: 0; }
-.button { display: inline-flex; align-items: center; margin-top: 12px; padding: 8px 13px; border: 1px solid #86b4a5; border-radius: 5px; text-decoration: none; font-weight: 600; }
-.button:hover { background: var(--case); border-color: var(--accent); }
-footer { display: flex; flex-wrap: wrap; gap: 14px; padding: 20px 0 34px; color: var(--muted); font-size: 13px; }
-@media (max-width: 640px) {
-  .site-nav, main, footer { width: calc(100% - 32px); }
-  .site-nav nav { gap: 12px; }
-  .wordmark { font-size: 14px; }
-  .case, .about { grid-template-columns: 1fr; }
-  .case { gap: 15px; }
-  .workflow { gap: 5px 9px; font-size: 14px; }
-  .workflow li + li::before { margin-right: 9px; }
-  table { font-size: 12px; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OR agent for Keji‘s group</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-<header class="site-top" id="top">
-  <div class="site-nav">
-    <a class="wordmark" href="#top">Keji‘s group</a>
-    <nav aria-label="页面导航"><a href="#case-title">配送案例</a><a href="#group">组内访问</a></nav>
-  </div>
-</header>
-<main>
-  <div class="hero">
-    <p class="kicker">运筹优化智能体</p>
-    <h1>OR agent for Keji‘s group</h1>
-    <p>将业务描述转成数学模型，调用 OR-Tools 求解，再检查约束、解释方案并导出结果。</p>
-  </div>
-  <ol class="workflow" aria-label="工作流">
-    <li>描述问题</li><li>解析建模</li><li>求解与审查</li><li>解释和导出</li>
-  </ol>
-  <section class="case" aria-labelledby="case-title">
-    <h2 class="case-title" id="case-title">末端配送案例</h2>
-    <div class="controls">
-      <h3>两辆车服务四个小区</h3>
-      <p>每车最多装 6 件货。车辆启用费每辆 20 元，行驶费用每千米 2 元。每辆车从站点出发并返回。</p>
-      <label for="groups">比较客户分组</label>
-      <select id="groups">
-        <option value="0">A、B 一组 / C、D 一组</option>
-        <option value="1">A、C 一组 / B、D 一组</option>
-        <option value="2">A、D 一组 / B、C 一组</option>
-      </select>
-      <details><summary>查看需求与里程</summary>
-        <p class="small">A、B 各 2 件，C、D 各 3 件。往返距离相同。</p>
-        <table aria-label="道路里程">
-          <thead><tr><th scope="col">千米</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
-          <tbody><tr><th scope="row">配送站</th><td>1</td><td>2</td><td>2</td><td>3</td></tr>
-          <tr><th scope="row">A</th><td>—</td><td>1</td><td>3</td><td>4</td></tr>
-          <tr><th scope="row">B</th><td>—</td><td>—</td><td>4</td><td>5</td></tr>
-          <tr><th scope="row">C</th><td>—</td><td>—</td><td>—</td><td>1</td></tr></tbody>
-        </table>
-      </details>
-    </div>
-    <div aria-live="polite">
-      <div class="result-head"><h3>方案总费用</h3><output id="cost" for="groups">60 元</output></div>
-      <table aria-label="配送路线">
-        <thead><tr><th scope="col">车辆</th><th scope="col">路线（0 为配送站）</th><th scope="col">货量</th><th scope="col">路程</th></tr></thead>
-        <tbody id="routes"><tr><td>1</td><td>0 → A → B → 0</td><td>4 件</td><td>4 km</td></tr><tr><td>2</td><td>0 → C → D → 0</td><td>6 件</td><td>6 km</td></tr></tbody>
-      </table>
-      <p id="evidence" class="small">容量满足。在三个可行分组中费用最低。</p>
-      <p class="small">切换分组可比较费用。</p>
-    </div>
-  </section>
+  <div class="shell">
+    <aside class="sidebar" aria-label="任务列表">
+      <a class="brand" href="./" aria-label="OR agent for Keji‘s group">
+        <span class="brand-mark" aria-hidden="true">OR</span>
+        <span><b>OR Agent</b><small>Keji‘s group</small></span>
+      </a>
+      <button class="new-task" id="new-task"><span aria-hidden="true">＋</span> 新建会话</button>
+      <p class="side-label">案例库</p>
+      <button class="sample selected" id="sample" aria-current="true">
+        <span class="sample-icon" aria-hidden="true">▤</span>
+        <span><b>末端配送</b><small>车辆路径 · MILP</small></span>
+      </button>
+      <a class="source" href="https://github.com/Shudi-di8dou/or-agent-keji-web">GitHub 仓库 <span aria-hidden="true">↗</span></a>
+    </aside>
 
+    <main class="workspace">
+      <header class="workspace-bar">
+        <div><p class="context">OR agent for Keji‘s group</p><h1 id="task-title">末端配送</h1></div>
+        <button class="panel-toggle" id="panel-toggle" aria-controls="inspector" aria-expanded="true">结果面板</button>
+      </header>
+      <div class="workspace-tabs tabs" role="tablist" aria-label="会话视图">
+        <button type="button" id="task-tab" data-work="task-panel" role="tab" aria-selected="true" aria-controls="task-panel">对话</button>
+        <button type="button" id="trace-tab" data-work="trace-panel" role="tab" aria-selected="false" aria-controls="trace-panel" tabindex="-1">执行轨迹</button>
+      </div>
+      <div class="scroll-area">
+        <section class="thread" id="task-panel" role="tabpanel" aria-labelledby="task-tab">
+          <div id="empty-task" class="empty-task" hidden>
+            <h2>新建会话</h2><p>从案例库选择一个问题，查看任务、求解结果和检查记录。</p>
+            <button id="load-sample" class="secondary">打开末端配送案例</button>
+          </div>
+          <div id="conversation">
+            <article class="message input-message">
+              <span class="avatar user" aria-hidden="true">题</span>
+              <div class="message-main"><h2>配送任务</h2>
+                <p class="prompt">四个小区要配送 10 件货，两辆车每辆最多装 6 件。每启用一辆车花 20 元，每行驶 1 千米花 2 元。每个小区只配送一次，车辆需要回站。怎样安排路线，才能使总费用最低？</p>
+                <details><summary>查看需求和道路里程</summary>
+                  <p>A、B 各 2 件，C、D 各 3 件。往返里程相同。</p>
+                  <table class="distance" aria-label="道路里程，单位千米">
+                    <thead><tr><th scope="col">千米</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">配送站</th><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+                      <tr><th scope="row">A</th><td>—</td><td>1</td><td>3</td><td>4</td></tr>
+                      <tr><th scope="row">B</th><td>—</td><td>—</td><td>4</td><td>5</td></tr>
+                      <tr><th scope="row">C</th><td>—</td><td>—</td><td>—</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                </details>
+              </div>
+            </article>
+            <article class="message output-message" id="response" aria-live="polite" hidden>
+              <span class="avatar agent" aria-hidden="true">OR</span>
+              <div class="message-main">
+                <div class="response-title"><h2>配送方案</h2><span class="complete">示例已求解</span></div>
+                <p id="summary"></p>
+                <ol class="route-list" id="result-routes"></ol>
+                <div class="response-actions">
+                  <button id="view-trace" class="secondary">查看执行轨迹</button>
+                  <button id="view-check" class="secondary">查看约束检查</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="thread" id="trace-panel" role="tabpanel" aria-labelledby="trace-tab" hidden>
+          <h2>末端配送 · 示例执行轨迹</h2>
+          <p class="trace-description">浏览器枚举这个固定案例的可行分组，并直接计算、核对每个方案。</p>
+          <ol id="trace-steps" class="trace"></ol>
+          <h3>正式 Agent 工作流</h3>
+          <p>实际任务依次经过解析、建模、求解、审查、结果检查与报告。审查未通过时进入诊断和修复。</p>
+        </section>
+      </div>
+      <div class="composer-area">
+        <div class="composer">
+          <div><b>末端配送示例</b><p id="composer-hint">重新计算路线并查看完整轨迹</p></div>
+          <button id="run" class="primary"><span>运行示例</span> <span aria-hidden="true">↑</span></button>
+        </div>
+        <p class="work-note">公开演示 · 可运行内置示例</p>
+      </div>
+    </main>
 
-  <section class="about" aria-labelledby="capabilities">
-    <h2 id="capabilities">工作台功能</h2>
-    <div>
-      <p>支持线性规划和混合整数线性规划。工作台显示 7 个角色的实际运行状态，遇到问题时记录诊断与修复过程。</p>
-      <p>结果包含求解状态、目标值、决策变量和约束检查。模型可导出为 LP 或 MPS，交由其他兼容求解器处理。</p>
-    </div>
-  </section>
-  <section class="about" aria-labelledby="group">
-    <h2 id="group">组内访问</h2>
-    <div>
-      <p>组内在线工作台待部署。当前可在本机运行私有版，使用者按需配置自己的模型 API。</p>
-      <a class="button" href="https://hpc.tongji.edu.cn/" rel="noopener">同济科学计算服务平台 ↗</a>
-    </div>
-  </section>
-</main>
-<footer><span>OR agent for Keji‘s group</span><a href="https://github.com/Shudi-di8dou/or-agent-keji-web">GitHub 仓库 ↗</a></footer>
-<script>
-const groups = [
-  [["A", "B"], ["C", "D"]],
-  [["A", "C"], ["B", "D"]],
-  [["A", "D"], ["B", "C"]]
-];
-const demands = { A: 2, B: 2, C: 3, D: 3 };
-const lengths = { "0A": 1, "0B": 2, "0C": 2, "0D": 3, AB: 1, AC: 3, AD: 4, BC: 4, BD: 5, CD: 1 };
-const selector = document.getElementById("groups");
-const routes = document.getElementById("routes");
-function lengthBetween(a, b) {
-  return lengths[[a, b].sort().join("")];
-}
-function getRoute([a, b]) {
-  return {
-    stops: ["0", a, b, "0"],
-    load: demands[a] + demands[b],
-    distance: lengthBetween("0", a) + lengthBetween(a, b) + lengthBetween(b, "0")
-  };
-}
-function getFee(plan) {
-  return plan.reduce((total, route) => total + 20 + 2 * route.distance, 0);
-}
-const plans = groups.map(group => group.map(getRoute));
-const optimum = Math.min(...plans.map(getFee));
-function showPlan() {
-  const plan = plans[Number(selector.value)];
-  const cost = getFee(plan);
-  routes.replaceChildren();
-  plan.forEach((route, index) => {
-    const row = routes.insertRow();
-    for (const value of [index + 1, route.stops.join(" → "), route.load + " 件", route.distance + " km"]) {
-      row.insertCell().textContent = value;
-    }
-  });
-  document.getElementById("cost").textContent = cost + " 元";
-  document.getElementById("evidence").textContent = cost === optimum
-    ? "容量满足。在三个可行分组中费用最低。"
-    : "容量满足。比费用最低的分组多 " + (cost - optimum) + " 元。";
-}
-selector.addEventListener("change", showPlan);
-showPlan();
-</script>
+    <aside class="inspector" id="inspector" aria-label="结果面板">
+      <div class="inspector-heading"><h2>结果面板</h2><span id="run-status" class="complete" role="status">示例就绪</span></div>
+      <div class="tabs result-tabs" role="tablist" aria-label="结果详情">
+        <button type="button" id="output-tab" data-result="output-panel" role="tab" aria-selected="true" aria-controls="output-panel">结果</button>
+        <button type="button" id="model-tab" data-result="model-panel" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1">模型</button>
+        <button type="button" id="check-tab" data-result="check-panel" role="tab" aria-selected="false" aria-controls="check-panel" tabindex="-1">检查</button>
+      </div>
+      <div class="inspector-content">
+        <p id="empty-result" hidden>运行示例后，这里会显示费用、模型和约束检查。</p>
+        <section id="output-panel" role="tabpanel" aria-labelledby="output-tab">
+          <div class="objective-label">最小总费用</div>
+          <div class="objective"><output id="total"></output><span>元</span></div>
+          <dl class="breakdown">
+            <div><dt>启用费用</dt><dd id="fixed-cost"></dd></div>
+            <div><dt>行驶费用</dt><dd id="distance-cost"></dd></div>
+            <div><dt>总里程</dt><dd id="distance-total"></dd></div>
+          </dl>
+          <h3>可行分组对比</h3>
+          <table class="plans">
+            <thead><tr><th scope="col">客户分组</th><th scope="col">总费用</th></tr></thead>
+            <tbody id="plan-rows"></tbody>
+          </table>
+          <p class="caption">两辆车必须各配送两个小区。道路双向等距，调换同一组内的顺序不改变费用。</p>
+        </section>
+        <section id="model-panel" role="tabpanel" aria-labelledby="model-tab" hidden>
+          <h3>决策对象</h3><p>每辆车服务的小区与访问顺序。</p>
+          <h3>目标函数</h3><p>最小化车辆启用费与行驶费之和。</p>
+          <h3>约束</h3><ul><li>每个小区恰好由一辆车服务。</li><li>最多使用两辆车，每辆载货不超过 6 件。</li><li>每条路线从配送站出发，完成后返回。</li></ul>
+        </section>
+        <section id="check-panel" role="tabpanel" aria-labelledby="check-tab" hidden>
+          <h3>约束复核</h3><ul class="checks" id="constraint-checks"></ul>
+        </section>
+      </div>
+    </aside>
+  </div>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # OR agent for Keji‘s group
 
-[打开公开展示页](https://shudi-di8dou.github.io/or-agent-keji-web/)
+[打开公开工作台](https://shudi-di8dou.github.io/or-agent-keji-web/)
 
-单页展示运筹优化工作流、求解范围和末端配送案例。配送案例可切换分组，页面根据示例里程计算费用。所有交互在浏览器中完成。
+GitHub Pages 托管的交互展示。左栏选案例，中栏查看任务和执行轨迹，右栏查看结果、模型和约束检查。末端配送示例在浏览器内计算三种分组的费用。
 
-正式工作台和部署代码在独立的私有仓库中维护。组内在线工作台待部署，公开页提供同济平台入口。
+在浏览器打开 `index.html` 即可预览。此库包含公开界面与固定示例，正式 Agent 框架由私有仓库维护。
