@@ -1,9 +1,167 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>OR agent for Keji‘s group</title><link rel="stylesheet" href="styles.css"></head><body>
-<aside class="sidebar"><a class="brand" href="#"><span class="logo">OR</span><span>Keji‘s group<small>OPERATIONS RESEARCH</small></span></a><button id="new-task" class="new-task">＋ 新建任务</button><div class="nav-label">工作空间</div><button class="nav active" data-view="workspace">◫ 优化工作台</button><button class="nav" data-view="settings">⚙ 模型与连接</button><button class="nav" data-view="guide">◎ 使用指南</button><div class="nav-label">从示例开始</div><div id="examples"></div><div class="sidebar-bottom"><span class="status-dot"></span>用户自备 API<small>密钥不写入浏览器存储</small><a href="https://github.com/Shudi-di8dou/or-agent-keji-web" target="_blank" rel="noopener">项目说明 ↗</a></div></aside>
-<main><header><div><h1>OR agent for Keji‘s group</h1><span id="connection-status">尚未连接计算服务</span></div><button id="settings-open">配置 API ↗</button></header>
-<section id="workspace" class="view"><div class="workspace-top"><div><span class="eyebrow">OPTIMIZATION WORKSPACE</span><h2>描述问题，让模型与求解器协作。</h2><p>从业务需求，到数学模型，再到可检查的优化结果。</p></div><div class="metrics"><div><b id="running-count">0</b><span>正在运行</span></div><div><b>7</b><span>工作流角色</span></div><div><b id="token-count">0</b><span>Tokens</span></div></div></div>
-<div class="agent-strip" id="agents"></div><div class="work-grid"><section class="conversation panel"><div class="panel-heading"><b>任务与执行轨迹</b><span id="task-status">等待输入</span></div><div id="timeline" aria-live="polite"><div class="welcome"><span class="welcome-icon">↗</span><h3>从一个清楚的问题开始</h3><p>描述决策对象、目标、资源与约束。支持线性规划和混合整数线性规划。</p><p>你可以使用左侧配送示例，也可以输入自己的问题。</p></div></div><div class="composer"><label class="sr-only" for="problem">优化问题</label><textarea id="problem" maxlength="16000" placeholder="例如：有两辆配送车，每辆最多装 6 件货，需要服务四个小区……"></textarea><div class="composer-toolbar"><span>OR-Tools · 自动选择 LP / MILP 后端</span><button id="cancel" hidden>停止</button><button id="run" class="primary">运行任务 ↑</button></div></div></section>
-<aside class="artifacts panel"><div class="panel-heading"><b>结果与模型</b><span id="solve-status">—</span></div><div class="tabs"><button class="selected" data-artifact="result">结果</button><button data-artifact="model">模型</button><button data-artifact="checks">检查</button></div><div id="result" class="artifact-view"><div class="result-metric"><span>目标值</span><b id="objective">—</b></div><div id="report" class="prose">运行后在这里查看业务解释与决策变量。</div><div id="values"></div></div><div id="model" class="artifact-view" hidden><pre id="model-content">尚未生成模型</pre></div><div id="checks" class="artifact-view" hidden><p>自定义问题没有参考答案。求解器的最优状态仅针对生成模型；业务语义需人工确认。</p><pre id="check-content">尚未运行检查</pre></div><div class="downloads"><button data-download="json" disabled>结果 JSON ↓</button><button data-download="csv" disabled>变量 CSV ↓</button><button data-download="lp" disabled>模型 LP ↓</button><button data-download="mps" disabled>模型 MPS ↓</button></div><p class="artifact-note">LP / MPS 可交给兼容的外部求解器。外部求解器未内置；商业授权由使用者自行配置。</p></aside></div></section>
-<section id="settings" class="view" hidden><div class="settings-card"><span class="eyebrow">CONNECTION SETTINGS</span><h2>连接你的计算服务与模型</h2><p>API Key 与问题会发送到你选择的计算服务；服务再请求所选模型供应商。仅向你信任的服务提交密钥。刷新页面清空连接配置，任务结束后清空密钥。</p><label>计算服务地址<input id="backend" type="url" placeholder="https://your-service.example" autocomplete="off"></label><label>模型供应商<select id="provider"><option value="https://api.deepseek.com/v1">DeepSeek</option><option value="https://api.openai.com/v1">OpenAI</option><option value="https://dashscope.aliyuncs.com/compatible-mode/v1">通义千问</option><option value="custom">自定义兼容接口</option></select></label><label>模型 API Base URL<input id="base-url" type="url" value="https://api.deepseek.com/v1" autocomplete="off"></label><label>模型名称<input id="model-name" placeholder="deepseek-chat" autocomplete="off"></label><label>你的 API Key<input id="api-key" type="password" autocomplete="off" placeholder="仅本次任务使用"></label><label>修复次数上限<select id="repairs"><option value="1">1 次</option><option value="2">2 次</option><option value="0">不修复</option></select></label><p class="hint">自定义接口须由计算服务管理员配置可信域名。当前仅支持 OpenAI 兼容 Chat Completions 接口。</p><div class="settings-actions"><button id="test-connection">测试模型连接</button><button id="settings-save" class="primary">返回工作台</button></div><p id="settings-message" role="status"></p></div></section>
-<section id="guide" class="view" hidden><div class="settings-card"><span class="eyebrow">QUICK START</span><h2>三步开始</h2><ol><li>在“模型与连接”中填写服务地址、模型名称和自己的 API Key。</li><li>输入优化问题，点击运行；观察 7 个工作流角色的实际状态。</li><li>查看目标值、决策变量、检查结果，按需导出 JSON、CSV、LP 或 MPS。</li></ol><h3>哪些环节自动执行？</h3><p>解析 → 建模 → 求解 → 审查；审查不通过时诊断并返回建模，在修复上限内执行；最后评测与报告。工作流按顺序运行，7 个角色不表示 7 个并行模型。</p><h3>结果如何理解？</h3><p>可行性和最优性针对生成的数学模型，不能自动证明它忠实于真实业务。请核对假设、单位和约束。当前适用 LP / MILP；非线性模型需改写或另接专用求解器。</p><h3>关于数据</h3><p>本站不使用浏览器持久存储或分析脚本。密钥与任务不写入计算服务应用日志或磁盘缓存；运行时会经过服务内存和模型供应商。托管平台、代理及供应商的数据政策需另行确认。</p></div></section>
-<footer>OR agent for Keji‘s group <span>Model · Solve · Verify</span></footer></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OR agent for Keji‘s group</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #10191a;
+  --surface: #182324;
+  --line: #344749;
+  --text: #edf5f2;
+  --muted: #b9cbc6;
+  --accent: #9ee8c5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 system-ui, "Microsoft YaHei", sans-serif; }
+main { width: min(1080px, 100% - 44px); margin: auto; padding: 32px 0 44px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: clamp(25px, 4vw, 38px); line-height: 1.2; font-weight: 650; }
+h2 { font-size: 19px; margin: 24px 0 10px; }
+h3 { font-size: 15px; margin: 0 0 7px; }
+p { margin: 6px 0 0; color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 3px; }
+.button { display: inline-flex; align-items: center; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; white-space: nowrap; font-weight: 600; }
+.button:hover { border-color: var(--accent); background: var(--surface); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 12px; margin-top: 18px; }
+.tile, .panel { border: 1px solid var(--line); border-radius: 11px; background: var(--surface); padding: 16px 19px; }
+.metric { display: block; font-weight: 650; font-size: 23px; color: var(--accent); line-height: 1.3; }
+.small, .tile p { font-size: 13px; }
+.workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.workflow div { border-left: 2px solid var(--line); padding: 0 9px 0 13px; }
+.workflow b { display: block; color: var(--accent); font-size: 14px; }
+.workflow span { font-size: 13px; color: var(--muted); }
+.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; }
+.controls label { display: block; margin: 16px 0 4px; font-weight: 600; }
+select { width: 100%; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+details { margin-top: 15px; }
+summary { cursor: pointer; color: var(--accent); }
+details table { margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+.result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.result-head output { color: var(--accent); font-size: 27px; font-weight: 650; }
+.access { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+footer { margin-top: 23px; color: var(--muted); font-size: 12px; }
+footer a { margin-right: 15px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 660px) {
+  main { width: calc(100% - 28px); padding-top: 20px; }
+  header, .access { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles > :last-child { grid-column: 1 / -1; }
+  .workflow { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+  .case { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>OR agent for Keji‘s group</h1><p>运筹优化智能体 · 公开展示</p></div>
+    <a class="button" href="#group">组内使用 ↓</a>
+  </header>
+
+  <section class="tiles" aria-label="应用概览">
+    <article class="tile"><h3>工作流角色</h3><span class="metric">7 个</span><p>解析、建模、求解、审查、诊断、检查和报告</p></article>
+    <article class="tile"><h3>内置求解</h3><span class="metric">LP / MILP</span><p>适合生产计划、分配和小规模配送</p></article>
+    <article class="tile"><h3>结果与模型</h3><span class="metric">OR-Tools</span><p>查看目标值、决策变量与检查结果。可导出 JSON、CSV 和 LP/MPS。</p></article>
+  </section>
+
+  <h2>从业务问题到优化结果</h2>
+  <section class="panel workflow" aria-label="工作流">
+    <div><b>输入问题</b><span>描述目标、数据和约束</span></div>
+    <div><b>解析与建模</b><span>生成变量、目标函数和约束</span></div>
+    <div><b>求解与审查</b><span>调用求解器，按需诊断修复</span></div>
+    <div><b>检查与报告</b><span>复核结果并解释业务方案</span></div>
+  </section>
+
+  <h2>案例 · 末端配送</h2>
+  <section class="panel case">
+    <div class="controls">
+      <h3>两辆车服务四个小区</h3>
+      <p>每车最多装 6 件货。车辆启用费每辆 20 元，行驶费用每千米 2 元。每辆车从站点出发并返回。</p>
+      <label for="groups">比较客户分组</label>
+      <select id="groups">
+        <option value="0">A、B 一组 / C、D 一组</option>
+        <option value="1">A、C 一组 / B、D 一组</option>
+        <option value="2">A、D 一组 / B、C 一组</option>
+      </select>
+      <details><summary>查看需求与里程</summary>
+        <p class="small">A、B 各 2 件，C、D 各 3 件。往返距离相同。</p>
+        <table aria-label="道路里程">
+          <thead><tr><th scope="col">千米</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
+          <tbody><tr><th scope="row">配送站</th><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+          <tr><th scope="row">A</th><td>—</td><td>1</td><td>3</td><td>4</td></tr>
+          <tr><th scope="row">B</th><td>—</td><td>—</td><td>4</td><td>5</td></tr>
+          <tr><th scope="row">C</th><td>—</td><td>—</td><td>—</td><td>1</td></tr></tbody>
+        </table>
+      </details>
+    </div>
+    <div aria-live="polite">
+      <div class="result-head"><h3>方案总费用</h3><output id="cost" for="groups">60 元</output></div>
+      <table aria-label="配送路线">
+        <thead><tr><th scope="col">车辆</th><th scope="col">路线（0 为配送站）</th><th scope="col">货量</th><th scope="col">路程</th></tr></thead>
+        <tbody id="routes"><tr><td>1</td><td>0 → A → B → 0</td><td>4 件</td><td>4 km</td></tr><tr><td>2</td><td>0 → C → D → 0</td><td>6 件</td><td>6 km</td></tr></tbody>
+      </table>
+      <p id="evidence" class="small">容量满足。在三个可行分组中费用最低。</p>
+      <p class="small">页面用示例里程即时算费用。正式任务的求解和检查在组内工作台运行。</p>
+    </div>
+  </section>
+
+  <h2 id="group">组内使用</h2>
+  <section class="panel access" aria-labelledby="group">
+    <div><h3>通过同济科学计算服务平台进入</h3><p>正式任务通过课题组账号进入同济环境后使用。</p><p class="small">组内在线工作台待部署。</p></div>
+    <a class="button" href="https://hpc.tongji.edu.cn/" rel="noopener">打开同济平台 ↗</a>
+  </section>
+  <footer><a href="https://github.com/Shudi-di8dou/or-agent-keji-web">展示页源码</a><span>页面仅包含公开案例与项目说明。</span></footer>
+</main>
+<script>
+const groups = [
+  [["A", "B"], ["C", "D"]],
+  [["A", "C"], ["B", "D"]],
+  [["A", "D"], ["B", "C"]]
+];
+const demands = { A: 2, B: 2, C: 3, D: 3 };
+const lengths = { "0A": 1, "0B": 2, "0C": 2, "0D": 3, AB: 1, AC: 3, AD: 4, BC: 4, BD: 5, CD: 1 };
+const selector = document.getElementById("groups");
+const routes = document.getElementById("routes");
+function lengthBetween(a, b) {
+  return lengths[[a, b].sort().join("")];
+}
+function getRoute([a, b]) {
+  return {
+    stops: ["0", a, b, "0"],
+    load: demands[a] + demands[b],
+    distance: lengthBetween("0", a) + lengthBetween(a, b) + lengthBetween(b, "0")
+  };
+}
+function getFee(plan) {
+  return plan.reduce((total, route) => total + 20 + 2 * route.distance, 0);
+}
+const plans = groups.map(group => group.map(getRoute));
+const optimum = Math.min(...plans.map(getFee));
+function showPlan() {
+  const plan = plans[Number(selector.value)];
+  const cost = getFee(plan);
+  routes.replaceChildren();
+  plan.forEach((route, index) => {
+    const row = routes.insertRow();
+    for (const value of [index + 1, route.stops.join(" → "), route.load + " 件", route.distance + " km"]) {
+      row.insertCell().textContent = value;
+    }
+  });
+  document.getElementById("cost").textContent = cost + " 元";
+  document.getElementById("evidence").textContent = cost === optimum
+    ? "容量满足。在三个可行分组中费用最低。"
+    : "容量满足。比费用最低的分组多 " + (cost - optimum) + " 元。";
+}
+selector.addEventListener("change", showPlan);
+showPlan();
+</script>
+</body>
+</html>
