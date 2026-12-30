@@ -2,127 +2,90 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>OR agent for Keji‘s group</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="icon" href="./brand.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar" aria-label="任务列表">
-      <a class="brand" href="./" aria-label="OR agent for Keji‘s group">
-        <span class="brand-mark" aria-hidden="true">OR</span>
-        <span><b>OR Agent</b><small>Keji‘s group</small></span>
-      </a>
-      <button class="new-task" id="new-task"><span aria-hidden="true">＋</span> 新建会话</button>
-      <p class="side-label">案例库</p>
-      <button class="sample selected" id="sample" aria-current="true">
-        <span class="sample-icon" aria-hidden="true">▤</span>
-        <span><b>末端配送</b><small>车辆路径 · MILP</small></span>
-      </button>
-      <a class="source" href="https://github.com/Shudi-di8dou/or-agent-keji-web">GitHub 仓库 <span aria-hidden="true">↗</span></a>
-    </aside>
-
-    <main class="workspace">
-      <header class="workspace-bar">
-        <div><p class="context">OR agent for Keji‘s group</p><h1 id="task-title">末端配送</h1></div>
-        <button class="panel-toggle" id="panel-toggle" aria-controls="inspector" aria-expanded="true">结果面板</button>
-      </header>
-      <div class="workspace-tabs tabs" role="tablist" aria-label="会话视图">
-        <button type="button" id="task-tab" data-work="task-panel" role="tab" aria-selected="true" aria-controls="task-panel">对话</button>
-        <button type="button" id="trace-tab" data-work="trace-panel" role="tab" aria-selected="false" aria-controls="trace-panel" tabindex="-1">执行轨迹</button>
-      </div>
-      <div class="scroll-area">
-        <section class="thread" id="task-panel" role="tabpanel" aria-labelledby="task-tab">
-          <div id="empty-task" class="empty-task" hidden>
-            <h2>新建会话</h2><p>从案例库选择一个问题，查看任务、求解结果和检查记录。</p>
-            <button id="load-sample" class="secondary">打开末端配送案例</button>
-          </div>
-          <div id="conversation">
-            <article class="message input-message">
-              <span class="avatar user" aria-hidden="true">题</span>
-              <div class="message-main"><h2>配送任务</h2>
-                <p class="prompt">四个小区要配送 10 件货，两辆车每辆最多装 6 件。每启用一辆车花 20 元，每行驶 1 千米花 2 元。每个小区只配送一次，车辆需要回站。怎样安排路线，才能使总费用最低？</p>
-                <details><summary>查看需求和道路里程</summary>
-                  <p>A、B 各 2 件，C、D 各 3 件。往返里程相同。</p>
-                  <table class="distance" aria-label="道路里程，单位千米">
-                    <thead><tr><th scope="col">千米</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
-                    <tbody>
-                      <tr><th scope="row">配送站</th><td>1</td><td>2</td><td>2</td><td>3</td></tr>
-                      <tr><th scope="row">A</th><td>—</td><td>1</td><td>3</td><td>4</td></tr>
-                      <tr><th scope="row">B</th><td>—</td><td>—</td><td>4</td><td>5</td></tr>
-                      <tr><th scope="row">C</th><td>—</td><td>—</td><td>—</td><td>1</td></tr>
-                    </tbody>
-                  </table>
-                </details>
-              </div>
-            </article>
-            <article class="message output-message" id="response" aria-live="polite" hidden>
-              <span class="avatar agent" aria-hidden="true">OR</span>
-              <div class="message-main">
-                <div class="response-title"><h2>配送方案</h2><span class="complete">示例已求解</span></div>
-                <p id="summary"></p>
-                <ol class="route-list" id="result-routes"></ol>
-                <div class="response-actions">
-                  <button id="view-trace" class="secondary">查看执行轨迹</button>
-                  <button id="view-check" class="secondary">查看约束检查</button>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section class="thread" id="trace-panel" role="tabpanel" aria-labelledby="trace-tab" hidden>
-          <h2>末端配送 · 示例执行轨迹</h2>
-          <p class="trace-description">浏览器枚举这个固定案例的可行分组，并直接计算、核对每个方案。</p>
-          <ol id="trace-steps" class="trace"></ol>
-          <h3>正式 Agent 工作流</h3>
-          <p>实际任务依次经过解析、建模、求解、审查、结果检查与报告。审查未通过时进入诊断和修复。</p>
-        </section>
-      </div>
-      <div class="composer-area">
-        <div class="composer">
-          <div><b>末端配送示例</b><p id="composer-hint">重新计算路线并查看完整轨迹</p></div>
-          <button id="run" class="primary"><span>运行示例</span> <span aria-hidden="true">↑</span></button>
+<div id="shell">
+  <aside id="side">
+    <div class="brand"><img class="logo" src="./brand.png" alt="Kj-OR"><div>OR agent<small>Keji‘s group</small></div><button class="icon" id="close-side" aria-label="收起侧栏" data-icon="side"></button></div>
+    <button id="new-chat" class="action" data-icon="edit">新建对话</button>
+    <button id="new-project" class="action" data-icon="folder">新建项目</button>
+    <div class="nav-scroll">
+      <h3>项目</h3>
+      <nav id="projects" aria-label="项目"></nav>
+      <h3 id="list-title">对话记录</h3>
+      <nav id="history" aria-label="对话记录"></nav>
+    </div>
+    <a class="installer" href="./downloads/Kj-OR-Setup-x64.msi" download>↓ 下载 Kj-OR 桌面版 · Windows x64</a>
+    <button id="settings" data-icon="settings">模型连接</button>
+    <small class="privacy">记录仅保存在当前浏览器</small>
+  </aside>
+  <main>
+    <header><button class="icon" id="open-side" data-icon="side" aria-label="打开侧栏"></button>
+      <div class="heading"><strong id="title">OR agent for Keji‘s group</strong><small id="where"></small></div>
+      <button id="activity" aria-controls="inspector" aria-expanded="false"><i></i><span id="active-count">0 个子 Agent 运行中</span></button>
+      <button class="icon" id="toggle-result" aria-label="结果与轨迹" title="结果与轨迹" data-icon="panel"></button>
+    </header>
+    <section id="scroll">
+      <div id="messages" aria-live="polite"></div>
+    </section>
+    <section id="composer-area">
+      <div id="greeting"><h1>今天想解决什么问题？</h1></div>
+      <div id="composer">
+        <div id="attachments"></div>
+        <textarea id="question" aria-label="输入问题" rows="2" placeholder="描述你的优化问题，或者把文件拖到这里…" maxlength="60000"></textarea>
+        <div class="tools">
+          <input hidden type="file" id="files" multiple accept=".docx,.pdf,.txt,.md,.py,.csv,.json,.lp">
+          <button class="icon" id="attach" title="添加文件" aria-label="添加文件" data-icon="plus"></button>
+          <button id="model-button" title="模型连接">连接模型</button>
+          <button id="send" class="icon" data-icon="up" title="发送" aria-label="发送" disabled></button>
         </div>
-        <p class="work-note">公开演示 · 可运行内置示例</p>
       </div>
-    </main>
-
-    <aside class="inspector" id="inspector" aria-label="结果面板">
-      <div class="inspector-heading"><h2>结果面板</h2><span id="run-status" class="complete" role="status">示例就绪</span></div>
-      <div class="tabs result-tabs" role="tablist" aria-label="结果详情">
-        <button type="button" id="output-tab" data-result="output-panel" role="tab" aria-selected="true" aria-controls="output-panel">结果</button>
-        <button type="button" id="model-tab" data-result="model-panel" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1">模型</button>
-        <button type="button" id="check-tab" data-result="check-panel" role="tab" aria-selected="false" aria-controls="check-panel" tabindex="-1">检查</button>
-      </div>
-      <div class="inspector-content">
-        <p id="empty-result" hidden>运行示例后，这里会显示费用、模型和约束检查。</p>
-        <section id="output-panel" role="tabpanel" aria-labelledby="output-tab">
-          <div class="objective-label">最小总费用</div>
-          <div class="objective"><output id="total"></output><span>元</span></div>
-          <dl class="breakdown">
-            <div><dt>启用费用</dt><dd id="fixed-cost"></dd></div>
-            <div><dt>行驶费用</dt><dd id="distance-cost"></dd></div>
-            <div><dt>总里程</dt><dd id="distance-total"></dd></div>
-          </dl>
-          <h3>可行分组对比</h3>
-          <table class="plans">
-            <thead><tr><th scope="col">客户分组</th><th scope="col">总费用</th></tr></thead>
-            <tbody id="plan-rows"></tbody>
-          </table>
-          <p class="caption">两辆车必须各配送两个小区。道路双向等距，调换同一组内的顺序不改变费用。</p>
-        </section>
-        <section id="model-panel" role="tabpanel" aria-labelledby="model-tab" hidden>
-          <h3>决策对象</h3><p>每辆车服务的小区与访问顺序。</p>
-          <h3>目标函数</h3><p>最小化车辆启用费与行驶费之和。</p>
-          <h3>约束</h3><ul><li>每个小区恰好由一辆车服务。</li><li>最多使用两辆车，每辆载货不超过 6 件。</li><li>每条路线从配送站出发，完成后返回。</li></ul>
-        </section>
-        <section id="check-panel" role="tabpanel" aria-labelledby="check-tab" hidden>
-          <h3>约束复核</h3><ul class="checks" id="constraint-checks"></ul>
-        </section>
-      </div>
-    </aside>
-  </div>
-</body>
-</html>
+      <div id="notice" role="status"></div>
+      <div class="hint" id="hint">支持 DOCX、PDF、MD、TXT、PY、CSV、JSON 和 LP</div>
+    </section>
+  </main>
+  <aside id="inspector" hidden>
+    <div class="inspector-title">任务详情<button class="icon" id="close-result" aria-label="关闭详情" data-icon="close"></button></div>
+    <div class="tabs"><button data-tab="trace">执行轨迹</button><button data-tab="model">模型</button><button data-tab="result">求解结果</button></div>
+    <div id="details"></div>
+  </aside>
+</div>
+<div id="drop" hidden>松开以添加文件</div>
+<dialog id="connect" aria-labelledby="connect-label">
+  <form id="connect-form" autocomplete="off">
+    <div class="dialog-head"><img class="logo" src="./brand.png" alt="Kj-OR"><strong>OR agent for Keji‘s group</strong><button type="button" id="dismiss" class="icon" aria-label="关闭" data-icon="close" hidden></button></div>
+    <h2 id="connect-label">连接你的模型</h2>
+    <p>使用自己的 API Key。密钥只在本次页面打开期间有效。</p>
+    <label>接口来源<select id="provider">
+      <option value="deepseek">DeepSeek</option>
+      <option value="tongji">同济大学 · 校内模型 API</option>
+      <option value="openai">OpenAI</option>
+      <option value="custom">自定义 OpenAI 兼容接口</option>
+    </select></label>
+    <div id="campus" hidden>
+      <a target="_blank" href="https://agi.tongji.edu.cn/" rel="noopener noreferrer">登录同济人工智能服务平台 ↗</a>
+      <p>在学校页面获取模型接口、模型名和 API Key，再回来填写。若使用课题组超算账号，可<a target="_blank" href="https://hpc.tongji.edu.cn/" rel="noopener noreferrer">登录同济超算中心 ↗</a>。此处仅验证模型 API。</p>
+    </div>
+    <label id="url-label" hidden>API Base URL<input id="endpoint" type="url" placeholder="https://…/v1" autocomplete="off"></label>
+    <label>模型名称<input required id="model" maxlength="150" placeholder="填写可用模型的 ID"></label>
+    <label>API Key<input required id="secret" type="password" maxlength="1024" placeholder="输入你的 API Key" autocomplete="off"></label>
+    <p id="target"></p>
+    <p id="feedback" role="alert" hidden></p>
+    <button class="primary" id="verify">验证并进入工作台</button>
+    <button type="button" id="disconnect" hidden>断开连接并清除密钥</button>
+    <small>验证会发起一次简短的模型请求，按供应商规则计费。发送任务时，当前对话及附件文本会交给所选接口。</small>
+    <a class="installer" href="./downloads/Kj-OR-Setup-x64.msi" download>↓ 下载 Kj-OR 桌面版 · Windows x64</a>
+  </form>
+</dialog>
+<dialog id="naming"><form id="name-form"><h2 id="name-title">新建项目</h2><label>名称<input id="name" required maxlength="70"></label>
+  <div class="row"><button type="button" id="cancel-name">取消</button><button class="primary">确定</button></div></form></dialog>
+<dialog id="removal"><form method="dialog"><h2>删除对话？</h2><p>此对话和附件文本会从当前浏览器中删除。</p>
+  <div class="row"><button value="cancel">取消</button><button value="remove" class="primary">删除</button></div></form></dialog>
+</body></html>
