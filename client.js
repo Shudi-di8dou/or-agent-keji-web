@@ -43,7 +43,7 @@ export function verify(config, signal) {
   return request(config, [{role:"user",content:"Reply with just OK."}], signal, true);
 }
 
-function runSolver(model, signal) {
+function runSolver(model, signal, ready) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL("./solver.js", import.meta.url), {type: "module"});
@@ -54,10 +54,16 @@ function runSolver(model, signal) {
     }
     function fail(error) { stop(); reject(error); }
     const abort = () => fail(signal.reason);
-    const timer = setTimeout(() => fail(Error("求解超过 30 秒，请缩小模型。")), 30000);
+    let timer = setTimeout(() => fail(Error("加载求解器超时，请检查网络或使用桌面版。")), 180000);
     signal.addEventListener("abort", abort, {once:true});
     worker.onerror = () => fail(Error("无法加载 HiGHS 求解器，请刷新后重试。"));
     worker.onmessage = ({data}) => {
+      if (data.ready) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fail(Error("求解超过 30 秒，请缩小模型。")), 30000);
+        ready();
+        return;
+      }
       stop();
       if (data.error) reject(Error(data.error));
       else resolve(data.result);
@@ -101,7 +107,7 @@ export async function runTask(config, turns, turn, change, signal) {
     turn.steps.push(entry);
     change();
     try {
-      const result = await work();
+      const result = await work(entry);
       signal.throwIfAborted();
       entry.state = "done";
       return result;
@@ -120,7 +126,10 @@ export async function runTask(config, turns, turn, change, signal) {
   }
   turn.model = model;
   const [solved, audit] = await Promise.allSettled([
-    step("HiGHS 求解与数值复核", "tool", () => runSolver(model, signal)),
+    step("正在加载 HiGHS 求解器", "tool", entry => runSolver(model, signal, () => {
+      entry.name = "HiGHS 求解与数值复核";
+      change();
+    })),
     step("建模审查", "agent", () => call("你负责复核数学模型是否忠实于用户要求。仅用中文简要报告假设、遗漏、单位、可疑约束和需人工确认之处。禁止猜测求解结果。", JSON.stringify(model)))
   ]);
   signal.throwIfAborted();

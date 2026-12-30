@@ -25,6 +25,7 @@ self.onmessage = async ({data: model}) => {
   try {
     const lp = compile(model);
     const highs = await loadHighs();
+    self.postMessage({ready:true});
     const output = highs.solve(lp, {output_flag:false, time_limit:20, mip_rel_gap:0});
     const result = {status:output.Status};
     if (output.Status === "Optimal") {

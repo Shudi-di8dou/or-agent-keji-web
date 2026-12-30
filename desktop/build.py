@@ -27,7 +27,7 @@ def build(work):
         shutil.copyfile(root/name,web/name)
     shutil.copytree(root/'vendor',web/'vendor')
     wixdoc = ET.Element('Wix',xmlns='http://wixtoolset.org/schemas/v4/wxs')
-    pkg = sub(wixdoc,'Package',Name='Kj-OR',Manufacturer="Keji's group",Version='1.0.0',
+    pkg = sub(wixdoc,'Package',Name='Kj-OR',Manufacturer="Keji's group",Version='1.0.1',
               UpgradeCode=upgrade,Scope='perUser',Language='1033')
     sub(pkg,'MajorUpgrade',DowngradeErrorMessage='A newer version of Kj-OR is already installed.')
     sub(pkg,'MediaTemplate',EmbedCab='yes')
